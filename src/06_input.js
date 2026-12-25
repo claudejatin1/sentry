@@ -8,7 +8,7 @@ const inp = {
     this.mx = x; this.my = y; this.up = !!(k.Space || this.tb.up); this.down = !!(k.ControlLeft || k.ControlRight || k.KeyC || this.tb.down); this.boost = !!(k.ShiftLeft || k.ShiftRight || this.tb.dash); this.shoot = this.fire || !!this.tb.fire;
   }
 };
-const KEYMAP = { Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyE: 'solar', KeyR: 'god', KeyF: 'fly', KeyQ: 'punch', KeyV: 'punch', Tab: 'lock' };
+const KEYMAP = { Space: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyE: 'solar', KeyR: 'god', KeyF: 'fly', KeyG: 'quake', KeyT: 'storm', KeyQ: 'punch', KeyV: 'punch', Tab: 'lock' };
 addEventListener('keydown', e => {
   if (e.code === 'Escape' || e.code === 'KeyP') { if (G.state === 'play' || G.state === 'cine') pauseGame(); else if (G.state === 'pause' && !e.repeat) back(); e.preventDefault(); return; }
   if (G.state !== 'play' && G.state !== 'cine') return;
@@ -43,12 +43,16 @@ const IC = {
   solar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 0l1.6 5h-3.200zM12 24l1.600-5h-3.200zM0 12l5-1.600v3.200zM24 12l-5-1.600v3.200zM3.500 3.500l4.700 2.400-2.300 2.300zM20.500 20.500l-4.700-2.400 2.300-2.300zM20.500 3.500l-2.400 4.700-2.300-2.300zM3.500 20.500l2.400-4.700 2.300 2.300z"/></svg>',
   god: '<svg viewBox="0 0 24 24"><path d="M14 1L4 14h6l-2 9 11-14h-7z"/></svg>',
   fly: '<svg viewBox="0 0 24 24"><path d="M12 2l3 7 8 3-8 2-3 8-3-8-8-2 8-3z"/></svg>',
+  quake: '<svg viewBox="0 0 24 24"><path d="M13 1l-3 7 4 3-4 5 2 7M4 13l3 9M20 13l-3 9M10 8L5 5M14 11l5-3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>',
+  storm: '<svg viewBox="0 0 24 24"><circle cx="7" cy="17" r="5"/><path d="M11 12L21 2M14 16l7-7M8 9l6-6" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>',
+  hole: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1-9-9M3 6c4-5 10-5 14-2M21 18c-4 5-10 5-14 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
   up: '<svg viewBox="0 0 24 24"><path d="M12 4l9 10h-5v6H8v-6H3z"/></svg>', down: '<svg viewBox="0 0 24 24"><path d="M12 20L3 10h5V4h8v6h5z"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><path d="M11 1h2v5h-2zM11 18h2v5h-2zM1 11h5v2H1zM18 11h5v2h-5z"/><circle cx="12" cy="12" r="3"/></svg>'
 };
 const TB = [ // id, action, size, right, bottom, label, style
   ['fire', null, 88, 24, 24, 'Blast'], ['punch', 'punch', 66, 124, 18, 'Punch'], ['dash', 'dash', 64, 108, 94, 'Dash'], ['solar', 'solar', 62, 26, 128, 'Solar', 'u'], ['god', 'god', 52, 100, 170, 'Power', 'u'],
-  ['fly', 'fly', 60, 202, 22, 'Fly'], ['up', 'jump', 56, 192, 98, 'Up'], ['down', null, 50, 272, 20, 'Down'], ['lock', 'lock', 46, 36, 208, 'Lock', 'vi']
+  ['fly', 'fly', 60, 202, 22, 'Fly'], ['up', 'jump', 56, 192, 98, 'Up'], ['down', null, 50, 272, 20, 'Down'], ['lock', 'lock', 46, 36, 208, 'Lock', 'vi'],
+  ['quake', 'quake', 50, 170, 168, 'Quake', 'dk'], ['storm', 'storm', 50, 262, 88, 'Storm', 'dk']
 ];
 for (const [id, act, s, r, b, label, cls] of TB) {
   const e = document.createElement('div'); e.className = 'tb ' + (cls || ''); e.dataset.id = id; e.setAttribute('role', 'button'); e.setAttribute('aria-label', label); e.innerHTML = `<div class="cd"></div>${IC[id]}<div class="cdn"></div><span>${label}</span>`;

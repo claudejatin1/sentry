@@ -23,6 +23,20 @@ Open `index.html` in a modern browser with WebGL 2. Three.js loads from a CDN, s
 | Lock on | Right click or Tab | Lock |
 | Pause | Esc or P | Pause button |
 
+### Play as Umbrax
+
+Choose **Play as Umbrax** on the title screen to tear the empty city down. Felled buildings unlock new powers, and at 48 Aureon arrives to stop you. After the ending you can keep destroying freely.
+
+| Power | Desktop | Touch | Unlocks at |
+| --- | --- | --- | --- |
+| Shadow bolts | Left click | Blast | Start |
+| Claw, third hit slams | Q or middle click | Claw | Start |
+| Dash through buildings | Shift | Dash | Start |
+| Earthquake | G | Quake | 2 buildings |
+| Dark eruption | E | Erupt | 9 buildings |
+| Singularity | R | Hole | 18 buildings |
+| Skyfall | T | Storm | 30 buildings |
+
 Use C rather than Ctrl to descend while moving forward, because Ctrl+W can close the browser tab.
 
 ## Edit

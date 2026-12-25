@@ -24,7 +24,7 @@ class Particles {
   }
   clear() { for (let i = 0; i < this.cap; i++) this.d[i * 17 + 6] = 0; }
 }
-const GOLD = [1, .55, .12], WHITE = [1, .9, .65], PURP = [.55, .14, 1], DARKP = [.25, .05, .6];
+const GOLD = [1, .55, .12], WHITE = [1, .9, .65], PURP = [.55, .14, 1], pal = mine => mine !== G.anti ? GOLD : PURP; // the player's colour and the enemy's colour swap when you play as Umbrax
 const TM = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 const fx = {
   ready: false,
@@ -126,6 +126,7 @@ const snd = {
   gate() { [523, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, .4, .16, { d: i * .05, rev: 1 })); },
   unlock() { [392, 523, 659, 784, 1047].forEach((f, i) => this.tone('sawtooth', f, f, .85, .075, { d: i * .09, lp: 3200, rev: 1 })); },
   ui() { this.tone('triangle', 660, 880, .08, .13); }, foot() { this.noise(480, 120, .07, .13); }, jump() { this.noise(300, 1100, .18, .25, { t: 'bandpass' }); },
+  crumble(k, p) { const g = k * (p ? Math.max(.1, this.near(p)) : 1); this.noise(260, 45, 2.8, .9 * g, { a: .2, rev: 1 }); this.noise(1900, 200, 1.6, .28 * g, { a: .1 }); this.tone('sine', 62, 24, 2.4, .7 * g, { a: .1 }); },
   land(k) { this.tone('sine', 100, 30, .3, .75 * k); this.noise(900, 90, .3, .6 * k); },
   thunder() { this.noise(380, 50, 3.2, .5, { a: .1, rev: 1 }); },
   wind(sp) { if (!this.ctx) return; const t = this.ctx.currentTime; this.wg.gain.setTargetAtTime(Math.min(.5, (sp / 90) ** 1.4 * .5), t, .12); this.wf.frequency.setTargetAtTime(220 + sp * 13, t, .15); },

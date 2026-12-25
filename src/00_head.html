@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aureon: Rise of Umbrax</title>
-<meta name="claude:search" content="A 3D third-person superhero action game that runs in the browser. The player flies a golden hero through a storm-lit procedural city, fights shadow creatures on the ground and in the air, and battles the giant shadow boss Umbrax through several phases. Works with mouse and keyboard or touch controls. Dark cinematic look in gold and purple.">
+<meta name="claude:search" content="A 3D third-person superhero action game that runs in the browser. The player flies a golden hero through a storm-lit procedural city, fights shadow creatures on the ground and in the air, and battles the giant shadow boss Umbrax through several phases, or plays as Umbrax and tears the empty city down. Works with mouse and keyboard or touch controls. Dark cinematic look in gold and purple.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,7 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .dmg.big{font-size:38px;color:#fff}.dmg.me{color:#e3b9ff;text-shadow:0 0 8px #7a1be0,0 2px 2px #000}
 #combo{position:absolute;right:calc(26px + var(--sr));top:24%;text-align:right;font:900 58px/.85 var(--disp);color:var(--gold);text-shadow:0 0 20px rgba(224,138,0,.8),0 2px 4px #000;opacity:0;transition:opacity .25s}
 #combo small{display:block;font:600 16px/1.2 var(--body);color:var(--ink)}
-#toast{position:absolute;left:50%;top:25%;transform:translateX(-50%);width:90vw;text-align:center;opacity:0;transition:opacity .35s;text-shadow:0 2px 12px #000;pointer-events:none}
+#toast{position:absolute;left:50%;top:max(25%,calc(136px + var(--st)));transform:translateX(-50%);width:90vw;text-align:center;opacity:0;transition:opacity .35s;text-shadow:0 2px 12px #000;pointer-events:none}
 #toast.on{opacity:1}#toast h2{font:900 clamp(30px,5.4vw,60px)/.95 var(--disp);color:var(--gold);text-shadow:0 0 26px rgba(224,138,0,.75),0 2px 6px #000}
 #toast.v h2{color:var(--void2);text-shadow:0 0 26px #7a1be0,0 2px 6px #000}#toast p{font-size:clamp(14px,1.7vw,19px);margin-top:6px}
 #abil{position:absolute;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);display:flex;gap:12px}
@@ -97,6 +97,18 @@ body.touch #speed{bottom:auto;top:calc(70px + var(--st));right:calc(18px + var(-
 body.touch #vit{width:min(250px,27vw)}body.touch #obj{top:calc(76px + var(--st));max-width:32vw}body.touch #obj h3{font-size:18px}
 body.touch #boss{width:36vw}body.touch #boss h3{font-size:20px}body.touch #combo{top:27%;font-size:38px;right:calc(100px + var(--sr))}
 
+/* Umbrax mode */
+body:not(.anti) .dk{display:none}
+body.anti{--gold2:#ead6ff}
+body.anti #hp .fill{background:linear-gradient(90deg,#4a10a8,#a44bff 70%,#f0d8ff)}body.anti #en .fill{background:linear-gradient(90deg,#8a1c5c,#ff6fc4)}
+body.anti #boss .fill{background:linear-gradient(90deg,#c76d00,#ffc53d 60%,#fff0b8)}body.anti #boss h3{color:#ffd878;text-shadow:0 0 16px #e08a00,0 1px 4px #000}
+body.anti #obj h3,body.anti #combo{color:#c78bff}body.anti #combo{text-shadow:0 0 20px rgba(138,43,255,.8),0 2px 4px #000}
+body.anti .ab,body.anti .tb{border-color:rgba(190,130,255,.6)}body.anti .act{box-shadow:0 0 18px 3px var(--void);background:rgba(150,70,255,.38)!important}body.anti .tb.dn{background:rgba(150,70,255,.45)}
+body.anti #knob{background:radial-gradient(circle at 35% 30%,#ead6ff,#8a3cf0 55%,#2b0a66);box-shadow:0 0 16px rgba(150,80,255,.6)}body.anti #joy{border-color:rgba(190,130,255,.5)}
+body.anti .dmg:not(.me){color:#ead6ff;text-shadow:0 0 8px #7a1be0,0 2px 2px #000}
+body.anti #victory{background:linear-gradient(0deg,rgba(16,3,38,.88),rgba(24,6,54,.12) 75%)}body.anti #victory h2{color:var(--void2)}body.anti #defeat h2{color:var(--gold)}
+#how h4{font:700 24px/1 var(--disp);color:var(--void2);margin:18px 0 6px}
+
 /* menus */
 .scr{position:absolute;inset:0;display:flex;pointer-events:auto;touch-action:manipulation;padding:calc(20px + var(--st)) calc(30px + var(--sr)) calc(20px + var(--sb)) calc(30px + var(--sl))}
 #title{flex-direction:column;justify-content:flex-end;align-items:flex-start;background:linear-gradient(90deg,rgba(5,4,12,.72),rgba(5,4,12,.1) 48%,transparent 62%);padding-left:calc(6vw + var(--sl));padding-bottom:calc(6vh + var(--sb))}
@@ -107,6 +119,7 @@ body.touch #boss{width:36vw}body.touch #boss h3{font-size:20px}body.touch #combo
 .btn>span{display:block;transform:skewX(12deg)}
 .btn:hover{background:rgba(255,197,61,.22);padding-left:34px}
 .btn.pri{background:linear-gradient(180deg,#ffdf7e,#f0a010);color:#1d1000;border-color:#ffe9a8;font-size:clamp(26px,4.4vh,40px);padding:6px 46px;box-shadow:0 0 34px rgba(255,170,30,.4)}.btn.pri:hover{background:#fff0b8;padding-left:56px}
+.btn.drk{background:linear-gradient(180deg,#b06bff,#4a12b0);color:#fff;border-color:#d9b0ff;box-shadow:0 0 34px rgba(138,43,255,.45)}.btn.drk:hover{background:#c792ff}
 .row2{display:flex;gap:10px;flex-wrap:wrap}
 .panel{background:rgba(5,4,12,.8);align-items:center;justify-content:center}
 .box{width:min(780px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;padding:4px 14px}
@@ -156,7 +169,7 @@ body.touch #boss{width:36vw}body.touch #boss h3{font-size:20px}body.touch #combo
 <div id="title" class="scr hide">
   <h1><div class="logo">Aureon</div><div class="logo2">Rise of Umbrax</div></h1>
   <div class="menu">
-    <button class="btn pri" id="bplay"><span>Play</span></button>
+    <div class="row2"><button class="btn pri" id="bplay"><span>Play</span></button><button class="btn pri drk" id="banti"><span>Play as Umbrax</span></button></div>
     <div class="row2"><button class="btn" id="bhow"><span>Controls</span></button><button class="btn" id="bset"><span>Settings</span></button><button class="btn" id="bfs2"><span>Fullscreen</span></button></div>
   </div>
 </div>
@@ -171,8 +184,8 @@ body.touch #boss{width:36vw}body.touch #boss h3{font-size:20px}body.touch #combo
   <label>Invert vertical look<input type="checkbox" id="s_inv"></label>
   <label>Camera shake<input type="range" id="s_shake" min="0" max="1" step=".1"></label>
 </div><div class="menu"><button class="btn pri" id="bback"><span>Done</span></button></div></div></div>
-<div id="how" class="scr panel hide"><div class="box"><h2>Controls</h2><div class="keys" id="keys"></div><div class="menu"><button class="btn pri" id="bback2"><span>Done</span></button></div></div></div>
-<div id="victory" class="scr hide"><div class="box" style="width:min(1000px,100%)"><h2>The light endures</h2><div class="stats" id="vstats"></div><div class="menu"><button class="btn pri" id="bagain"><span>Play again</span></button><button class="btn" id="bvmenu"><span>Main menu</span></button></div></div></div>
+<div id="how" class="scr panel hide"><div class="box"><h2>Controls</h2><div class="keys" id="keys"></div><h4>As Umbrax</h4><div class="keys" id="keysD"></div><div class="menu"><button class="btn pri" id="bback2"><span>Done</span></button></div></div></div>
+<div id="victory" class="scr hide"><div class="box" style="width:min(1000px,100%)"><h2>The light endures</h2><div class="stats" id="vstats"></div><div class="menu"><button class="btn pri" id="bagain"><span>Play again</span></button><button class="btn hide" id="broam"><span>Keep destroying</span></button><button class="btn" id="bvmenu"><span>Main menu</span></button></div></div></div>
 <div id="defeat" class="scr panel hide"><div class="box"><h2>Umbrax consumes you</h2><p id="dtip"></p><div class="menu"><button class="btn pri" id="bretry"><span>Retry from checkpoint</span></button><button class="btn" id="bre2"><span>Restart game</span></button><button class="btn" id="bdmenu"><span>Main menu</span></button></div></div></div>
 <div id="rotate" class="scr hide"><svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="4"/><path d="M27 48h6"/></svg><h2>Turn your phone sideways</h2><p>The city is best seen in landscape.</p><button class="btn" id="brot"><span>Play in portrait anyway</span></button></div>
 <div id="fade" class="layer"></div>

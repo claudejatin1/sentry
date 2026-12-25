@@ -42,14 +42,14 @@ const city = {
   },
   /* move a vertical cylinder; returns contact info */
   move(p, vel, dt, r, h, out) {
-    out.ground = false; out.wall = 0; out.ceil = false;
+    out.ground = false; out.wall = 0; out.ceil = false; const ghost = out.ghost;
     const dist = vel.length() * dt, n = Math.min(24, Math.max(1, Math.ceil(dist / .7))), s = dt / n;
     for (let k = 0; k < n; k++) {
       p.x += vel.x * s; p.y += vel.y * s; p.z += vel.z * s;
       const g = this.ground(p.x, p.z);
       if (p.y <= g) { p.y = g; if (vel.y <= 0) { out.impact = -vel.y; vel.y = 0; out.ground = true; } }
       for (const b of this.query(p.x, p.z, r + .5)) {
-        if (p.y >= b.y1 || p.y + h <= b.y0) continue;
+        if (p.y >= b.y1 || p.y + h <= b.y0 || (ghost && (b.bd || b.car !== undefined))) continue;
         const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1); let dx = p.x - cx, dz = p.z - cz; const d2 = dx * dx + dz * dz;
         if (d2 >= r * r) continue;
         if (b.y1 - p.y < .55 + Math.max(0, -vel.y) * s * 1.3) { if (vel.y <= 0) { out.impact = -vel.y; vel.y = 0; out.ground = true; } p.y = b.y1; continue; }
@@ -143,7 +143,9 @@ const tint = (g, c) => { g.userData.c = c; return g; };
 
 function buildCity() {
   const R = seeded(20418), rr = (a, b) => a + R() * (b - a);
-  const B = [], D = [], T = [], F = [], cars = [], lamps = [], trees = [];
+  const B = [], D = [], T = [], F = [], cars = [], lamps = [], trees = [], blds = [];
+  /* remember which instances and colliders belong to one building, so that it can fall as a whole */
+  const own = (f, x, z, w, d, h) => { const m = () => [B.length, D.length, T.length, F.length, city.boxes.length], a = m(); f(x, z, w, d, h); const e = m(), bd = { x, z, w, d, h, r: a.map((s, i) => [s, e[i]]), st: 0 }; bd.cols = city.boxes.slice(a[4], e[4]); bd.cols.forEach(c => { c.bd = bd; bd.h = Math.max(bd.h, c.y1); }); blds.push(bd); };
   const bld = (x, y, z, w, h, d, st, lit, tn, col = true) => { B.push([x, y + h / 2, z, w, h, d, R(), st, lit, tn]); if (col) city.add(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2); };
   const det = (x, y, z, w, h, d, c = 0x3a3840, col = false, rx = 0, ry = 0, rz = 0) => { D.push([x, y + h / 2, z, w, h, d, c, rx, ry, rz]); if (col) city.add(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2); };
   const roof = (x, y, z, w, d, big) => {
@@ -153,7 +155,7 @@ function buildCity() {
     if (R() < .4) { const px = x + rr(-.25, .25) * w, pz = z + rr(-.25, .25) * d; T.push([px, y + 3.6, pz, 1.7, 3.2, 0x5a3b28]); for (const a of [-1, 1]) for (const b of [-1, 1]) det(px + a, y, pz + b, .16, 2.1, .16, 0x2a2830); city.add(px - 1.6, px + 1.6, y, y + 5.2, pz - 1.6, pz + 1.6); }
     if (big) { const hh = rr(12, 26); T.push([x, y + hh / 2, z, .28, hh, 0x55525e]); T.push([x, y + hh * .3, z, .6, hh * .6, 0x4a4754]); F.push([x, y + hh, z, 1]); }
   };
-  const tower = (x, z, w, d, h) => {
+  const towerIn = (x, z, w, d, h) => {
     const st = R() * 4 | 0, tn = R(), lit = rr(.1, .42);
     if (h > 55 && R() < .75) {
       const h1 = h * rr(.45, .65), h2 = h - h1, s = rr(.62, .8), pod = R() < .5 ? rr(9, 15) : 0;
@@ -163,7 +165,7 @@ function buildCity() {
       else { bld(x, h1, z, w * s, h2, d * s, st, lit, tn); roof(x, h, z, w * s, d * s, h > 100); }
     } else { bld(x, 0, z, w, h, d, st, lit, tn); det(x, h - 1.4, z, w + .9, 1, d + .9, 0x4b4650); det(x, 5.3, z, w + .7, .5, d + .7, 0x4b4650); roof(x, h, z, w, d, h > 80 && R() < .5); }
   };
-  const ruin = (x, z, w, d, h) => {
+  const ruinIn = (x, z, w, d, h) => {
     const tn = R(); bld(x, 0, z, w, h, d, 0, .05, tn); const n = 5, a = w / n, b = d / n;
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const e = Math.hypot(i - 1, j - 3) / 4, hh = Math.max(0, e * rr(5, 20) - 2); if (hh > 1) bld(x - w / 2 + a * (i + .5), h, z - d / 2 + b * (j + .5), a, hh, b, 0, .03, tn); }
     for (let i = 0; i < 12; i++) det(x + rr(-.5, .5) * w, h - rr(0, 1), z + rr(-.5, .5) * d, rr(1.5, 5), rr(.3, .8), rr(1, 4), 0x37333a, false, rr(-.5, .5), rr(0, 3), rr(-.5, .5));
@@ -171,6 +173,7 @@ function buildCity() {
     for (let i = 0; i < 26; i++) { const an = R() * TAU, q = rr(.52, .72); const s = rr(.5, 2.6); det(x + Math.cos(an) * w * q, 0, z + Math.sin(an) * d * q, s, s * rr(.4, .8), s * rr(.6, 1.3), 0x38343b, false, rr(-.6, .6), rr(0, 3), rr(-.6, .6)); }
     city.fires.push([x + rr(-.2, .2) * w, h + 1, z + rr(-.2, .2) * d, 1.6]);
   };
+  const tower = (...a) => own(towerIn, ...a), ruin = (...a) => own(ruinIn, ...a);
   const parks = new Set(['2,-2', '-3,1', '3,3', '-2,-4', '-1,3']), ruins = new Set(['1,1', '-1,-1', '-2,2', '3,-1', '1,-3', '-4,-2', '4,2', '0,-2']);
   const walks = [];
   for (let i = -CITY_N; i <= CITY_N; i++) for (let j = -CITY_N; j <= CITY_N; j++) {
@@ -194,7 +197,7 @@ function buildCity() {
     const i = Math.floor(rr(-CITY_N, CITY_N)), j = Math.floor(rr(-CITY_N, CITY_N)), side = R() < .5 ? 1 : -1, along = rr(-23, 23), v = R() < .5, wreck = R() < .22;
     const x = v ? i * 70 + 35 + side * 6.6 : i * 70 + along, z = v ? j * 70 + along : j * 70 + 35 + side * 6.6; if (Math.hypot(x, z) < 52) continue;
     const ry = (v ? 0 : PI / 2) + (wreck ? rr(-1, 1) : rr(-.05, .05)) + (side > 0 ? PI : 0), flip = wreck && R() < .5; cars.push([x, flip ? 1.45 : 0, z, ry, flip ? PI : 0, R()]);
-    const a = Math.abs(Math.sin(ry)) * 2.2 + Math.abs(Math.cos(ry)) * .95, b = Math.abs(Math.cos(ry)) * 2.2 + Math.abs(Math.sin(ry)) * .95; city.add(x - a, x + a, 0, 1.4, z - b, z + b);
+    const a = Math.abs(Math.sin(ry)) * 2.2 + Math.abs(Math.cos(ry)) * .95, b = Math.abs(Math.cos(ry)) * 2.2 + Math.abs(Math.sin(ry)) * .95; city.add(x - a, x + a, 0, 1.4, z - b, z + b).car = cars.length - 1;
     if (wreck && city.fires.length < 24 && R() < .55) city.fires.push([x, 1.4, z, .7]);
   }
   /* plaza: broken ring of pillars */
@@ -204,8 +207,8 @@ function buildCity() {
   const inst = (geo, mat, n, cast = true, recv = true) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = cast; m.receiveShadow = recv; m.frustumCulled = false; m.matrixAutoUpdate = false; scene.add(m); return m; };
   const put = (m, i, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, c) => { M.compose(P.set(x, y, z), q1.setFromEuler(E.set(rx, ry, rz)), S.set(sx, sy, sz)); m.setMatrixAt(i, M); if (c !== undefined) m.setColorAt(i, tmpC.set(c)); };
   const unit = new THREE.BoxGeometry(1, 1, 1), near = B.filter(b => Math.max(Math.abs(b[0]), Math.abs(b[2])) < 400), far = B.filter(b => !near.includes(b));
-  for (const [L, cast] of [[near, true], [far, false]]) {
-    const g = unit.clone(), a = new Float32Array(L.length * 4), m = inst(g, buildMat, L.length, cast, cast); L.forEach((b, i) => { put(m, i, b[0], b[1], b[2], b[3], b[4], b[5]); a.set(b.slice(6), i * 4); }); g.setAttribute('aB', new THREE.InstancedBufferAttribute(a, 4));
+  let nm; for (const [L, cast] of [[near, true], [far, false]]) {
+    const g = unit.clone(), a = new Float32Array(L.length * 4), m = inst(g, buildMat, L.length, cast, cast); L.forEach((b, i) => { put(m, i, b[0], b[1], b[2], b[3], b[4], b[5]); a.set(b.slice(6), i * 4); }); g.setAttribute('aB', new THREE.InstancedBufferAttribute(a, 4)); if (cast) nm = m;
   }
   const dm = inst(unit, new THREE.MeshStandardMaterial({ roughness: .85, metalness: .1 }), D.length); D.forEach((d, i) => put(dm, i, d[0], d[1], d[2], d[3], d[4], d[5], d[7], d[8], d[9], d[6]));
   const tm = inst(new THREE.CylinderGeometry(1, 1, 1, 14), new THREE.MeshStandardMaterial({ roughness: .8, metalness: .15 }), T.length); T.forEach((t, i) => put(tm, i, t[0], t[1], t[2], t[3], t[4], t[3], 0, 0, 0, t[5]));
@@ -221,6 +224,7 @@ function buildCity() {
   const tg = mergeGeos([tint(new THREE.CylinderGeometry(.13, .24, 3, 6).translate(0, 1.5, 0), 0x2b1d16), tint(new THREE.IcosahedronGeometry(1.7, 1).scale(1, .8, 1).translate(0, 3.7, 0), 0x24331f)].map(g => { if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); return g; }));
   const tr = inst(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), trees.length); trees.forEach((t, i) => put(tr, i, t[0], .2, t[1], t[2], t[2], t[2], 0, i));
   const gm = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600).rotateX(-PI / 2), groundMat); gm.receiveShadow = true; scene.add(gm);
+  city.wire({ mesh: { b: nm, d: dm, t: tm, f: bm, car: cm, lamp: lm, head: lh, tree: tr }, blds, cars, lamps, trees });
 }
 
 /* drifting cloud bank high above the towers */

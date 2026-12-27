@@ -4,7 +4,13 @@ A 3D third-person superhero action game for the browser, built with Three.js. Fl
 
 ## Play
 
-Open `index.html` in a modern browser with WebGL 2. Three.js loads from a CDN, so you need to be online.
+Open `index.html` in a modern browser with WebGL 2. Three.js loads from a CDN, so you need to be online, except in the installed game.
+
+## Install it
+
+On the [live page](https://claudejatin1.github.io/sentry/), choose **Install app** or **Add to Home screen** in the browser menu. On an iPhone use Share, then *Add to Home Screen*. The game gets its own icon, opens full screen and works offline.
+
+`manifest.webmanifest`, `icons/` and `sw.js` make this work. `sw.js` fetches new files whenever there is a connection, so it needs no change when the game is updated.
 
 ## Controls
 
